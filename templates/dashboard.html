@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block body %}
+{% set token %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endset %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">{{user.name}} <small class="text-muted">{{user.roll_no}}</small></h1>
+<form method="post" action="/logout">{{token}}<button class="btn btn-outline-secondary">Log out</button></form></div>
+<section class="card p-4 mb-3">
+{% if stats %}<div class="score">{{score}}%</div><p>Predicted final score</p>
+<p>{{stats.study_hours}} study hours a day, {{stats.attendance}}% attendance, {{stats.assignments}}% assignments done, {{stats.consistency}}% of days studied (last 14 days)</p>
+<ul>{% for t in tips %}<li>{{t}}</li>{% endfor %}</ul>
+<small class="text-muted">Model: Random Forest trained on {{metrics.source}}. Test error {{metrics.mae}} marks, R² {{metrics.r2}}.</small>
+{% else %}<p class="mb-0">Add at least one study session (last 14 days), one attendance record and one assignment to see your prediction.</p>{% endif %}
+</section>
+<div class="row g-3 mb-3">
+<div class="col-md-4"><form class="card p-3 h-100" method="post" action="/add/study">{{token}}<h2 class="h5">Study session</h2>
+<input class="form-control mb-2" type="date" name="day" value="{{today}}" max="{{today}}" required>
+<input class="form-control mb-2" name="subject" placeholder="Subject" required>
+<input class="form-control mb-2" type="number" name="hours" step="0.25" min="0.25" max="16" placeholder="Hours" required>
+<button class="btn btn-primary mt-auto">Save session</button></form></div>
+<div class="col-md-4"><form class="card p-3 h-100" method="post" action="/add/attendance">{{token}}<h2 class="h5">Attendance</h2>
+<input class="form-control mb-2" type="date" name="day" value="{{today}}" max="{{today}}" required>
+<input class="form-control mb-2" name="subject" placeholder="Subject" required>
+<select class="form-select mb-2" name="present"><option value="1">Present</option><option value="0">Absent</option></select>
+<button class="btn btn-primary mt-auto">Save attendance</button></form></div>
+<div class="col-md-4"><form class="card p-3 h-100" method="post" action="/add/assignment">{{token}}<h2 class="h5">Assignment</h2>
+<input class="form-control mb-2" name="title" placeholder="Title" required>
+<input class="form-control mb-2" type="date" name="due" required>
+<button class="btn btn-primary mt-auto">Add assignment</button></form></div></div>
+<div class="row g-3"><div class="col-md-6"><div class="card p-3"><h2 class="h5">Study hours</h2><canvas id="hours"></canvas></div></div>
+<div class="col-md-6"><div class="card p-3"><h2 class="h5">Attendance by subject (%)</h2><canvas id="att"></canvas></div></div></div>
+<section class="card p-3 mt-3"><h2 class="h5">Assignments</h2>
+{% for t in tasks %}<form method="post" action="/toggle/{{t.id}}" class="d-flex justify-content-between border-top py-2">{{token}}
+<span>{{t.title}} (due {{t.due}}){% if not t.done and t.due < today %} <b class="text-danger">Overdue</b>{% endif %}</span>
+<button class="btn btn-sm {{'btn-success' if t.done else 'btn-outline-primary'}}">{{'Done' if t.done else 'Mark done'}}</button></form>
+{% else %}<p>No assignments yet.</p>{% endfor %}</section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const draw=(id,type,labels,data)=>new Chart(document.getElementById(id),{type,data:{labels,datasets:[{data,backgroundColor:'#4338ca',borderColor:'#4338ca'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+draw('hours','line',{{labels|tojson}},{{hours|tojson}});
+draw('att','bar',{{att|map(attribute='subject')|list|tojson}},{{att|map(attribute='pct')|map('float')|list|tojson}});
+</script>{% endblock %}

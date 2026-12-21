@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}<h1>Exam planner</h1>
+<form method="post" class="card p-3 mb-3 row g-2 flex-row"><input type="hidden" name="csrf" value="{{session.csrf}}">
+<div class="col-md-4"><input class="form-control" name="subject" placeholder="Subject" required></div>
+<div class="col-md-3"><input class="form-control" type="date" name="exam_date" required></div>
+<div class="col-md-3"><select class="form-select" name="difficulty"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select></div>
+<div class="col-md-2"><button class="btn btn-primary w-100">Add exam</button></div></form>
+<p>{% for e in exams %}{{e.subject}}: {{(e.exam_date-today).days}} days left<br>{% else %}Add an exam to get a timetable.{% endfor %}</p>
+<form class="d-flex gap-2 mb-2">Hours a day <input type="number" name="hours" min="1" max="12" value="{{hours}}"><button class="btn btn-sm btn-primary">Update plan</button></form>
+<div class="tiles">{% for day,slots in plan %}<div class="card p-3"><b>{{day}}</b>{% for s,h in slots.items() %}<div>{{s}}: {{h}} h</div>{% else %}<div>Free</div>{% endfor %}</div>{% endfor %}</div>{% endblock %}

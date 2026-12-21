@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}<h1>Focus timer</h1>
+<form method="post" action="/add/study" class="card p-4 mb-3" style="max-width:460px" id="f">
+<input type="hidden" name="csrf" value="{{session.csrf}}"><input type="hidden" name="day" value="{{today}}"><input type="hidden" name="hours" id="h">
+<input class="form-control mb-2" name="subject" placeholder="Subject" required>
+<select class="form-select" id="m"><option value="25">25 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select>
+<div class="score text-center my-3" id="t">25:00</div>
+<button class="btn btn-primary btn-lg" id="go">Start</button></form>
+<p>Studied today: {{total}} h</p>{% for r in rows %}<div>{{r.subject}}: {{r.hours}} h</div>{% endfor %}
+<script>
+const f=document.getElementById('f'),m=document.getElementById('m'),t=document.getElementById('t'),go=document.getElementById('go');
+const show=s=>t.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+m.onchange=()=>show(m.value*60);
+f.onsubmit=e=>{e.preventDefault();go.disabled=m.disabled=true;const end=Date.now()+m.value*60000;
+const id=setInterval(()=>{const left=Math.max(0,Math.round((end-Date.now())/1000));show(left);
+if(!left){clearInterval(id);document.getElementById('h').value=(m.value/60).toFixed(2);f.submit();}},500);};
+</script>{% endblock %}

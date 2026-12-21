@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<h1>Subjects</h1><div class="card p-3 table-responsive"><table class="table">
+<tr><th>Subject</th><th>Hours studied</th><th>Attendance</th><th>To reach 75%</th></tr>
+{% for r in rows %}<tr><td>{{r.name}}</td><td>{{r.hours}}</td><td>{{'%s%%'|format(r.pct) if r.pct is not none else 'No record'}}</td>
+<td>{{'Attend %s classes'|format(r.need) if r.need else '-'}}</td></tr>{% else %}<tr><td colspan="4">Add study sessions on the dashboard.</td></tr>{% endfor %}
+</table></div>{% endblock %}
